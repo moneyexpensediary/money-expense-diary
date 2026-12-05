@@ -38,6 +38,14 @@
   <section><h2>Paisa kahan gaya</h2><div id="report" style="display:flex;flex-direction:column;gap:10px"></div></section>
   <section><h2>Is mahine ki entry</h2><div id="list" style="display:flex;flex-direction:column;gap:10px"></div></section>
   <div class="mut">Aapka hisab sirf isi phone ke browser mein save hota hai. Browser data delete karne par ye mit jayega.</div>
+  <section>
+    <h2>Backup</h2>
+    <div class="mut">Backup file mein aapka poora hisab hota hai. Ise sambhal kar rakhein.</div>
+    <button type="button" id="backup">Backup download karein</button>
+    <label for="restore">Backup se wapas laayein</label>
+    <input id="restore" type="file" accept=".json,application/json">
+    <div id="bmsg" role="status" class="mut"></div>
+  </section>
 </main>
 <script>
 const KEY='kharcha-diary-v1',$=id=>document.getElementById(id);
@@ -74,6 +82,24 @@ $('form').onsubmit=e=>{
   data.items.push({id:Date.now(),amt,cat:$('cat').value,date,note:$('note').value.trim()});
   save();$('month').value=date.slice(0,7);$('amt').value='';$('note').value='';
   $('msg').textContent=rs(amt)+' jud gaya.';render();
+};
+$('backup').onclick=()=>{
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.href=u;a.download='money-diary-backup-'+today+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  $('bmsg').textContent='Backup ban gaya. Downloads folder dekhein.';
+};
+$('restore').onchange=async()=>{
+  const f=$('restore').files[0];if(!f)return;
+  try{
+    const b=JSON.parse(await f.text());
+    if(!b||!Array.isArray(b.items))throw 0;
+    const have=new Set(data.items.map(i=>i.id));
+    const add=b.items.filter(i=>i&&Number.isFinite(i.id)&&i.amt>0&&Number.isFinite(i.amt)&&typeof i.date==='string'&&typeof i.cat==='string'&&!have.has(i.id));
+    data.items.push(...add);
+    for(const [m,v] of Object.entries(b.salary||{}))if(!data.salary[m]&&v>0)data.salary[m]=Number(v);
+    save();render();$('bmsg').textContent=add.length+' entry wapas aa gayi.';
+  }catch(e){$('bmsg').textContent='Ye sahi backup file nahi hai.'}
+  $('restore').value='';
 };
 render();
 </script>
