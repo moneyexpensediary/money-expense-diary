@@ -1,0 +1,24 @@
+
+/* one column: summary, add form, report, history */
+:root{--bg:#f3f6f4;--card:#fff;--fg:#14211d;--mut:#4e5f59;--line:#d5dfdb;--acc:#0b5d4b;--on:#fff;--bad:#a3261b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1715;--card:#18231f;--fg:#e8f0ed;--mut:#a4b6af;--line:#31423c;--acc:#6fd0b4;--on:#08231c;--bad:#ff9d91;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1715;--card:#18231f;--fg:#e8f0ed;--mut:#a4b6af;--line:#31423c;--acc:#6fd0b4;--on:#08231c;--bad:#ff9d91;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:18px}
+section{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+label{font-weight:600}
+input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0;box-sizing:border-box;width:100%}
+button{cursor:pointer;font-weight:700}
+.primary{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.big{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row>div{min-width:0;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}
+.bar{height:9px;background:var(--line);border-radius:5px}.bar i{display:block;height:9px;background:var(--acc);border-radius:5px}
+.item{border-bottom:1px solid var(--line);padding-bottom:8px}
+.item button{width:auto;padding:6px 10px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:14px;font-weight:700}nav a,.btn{color:var(--acc)}
+.btn.primary{display:block;text-align:center;padding:14px;border-radius:12px;text-decoration:none;color:var(--on);background:var(--acc)}
+body{margin:0}p{margin:0}

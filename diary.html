@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diary - Money Expense Diary</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav><a href="index.html">Home</a><a href="diary.html">Diary</a><a href="tips.html">Bachat Tips</a><a href="privacy.html">Privacy</a></nav>
+  <h1>Money Expense Diary</h1>
+  <div id="warn" class="bad" hidden>Is browser mein data save nahi ho pa raha. Page band karne par entry mit sakti hai.</div>
+  <label for="month">Mahina</label>
+  <input id="month" type="month">
+  <section>
+    <div class="mut">Is mahine bacha hua</div>
+    <div class="big" id="left">₹0</div>
+    <div class="row mut"><div id="inc"></div><div id="spent"></div></div>
+    <label for="salary">Is mahine ki salary (₹)</label>
+    <input id="salary" type="number" inputmode="decimal" min="0" placeholder="Jaise 30000">
+  </section>
+  <section>
+    <h2>Naya kharch</h2>
+    <form id="form" style="display:flex;flex-direction:column;gap:10px" novalidate>
+      <label for="amt">Rakam (₹)</label>
+      <input id="amt" type="number" inputmode="decimal" min="0" step="any">
+      <label for="cat">Category</label>
+      <select id="cat"><option>Family</option><option>Friends</option><option>Shauk</option><option>Invest</option><option>Kist / EMI</option><option>Anya</option></select>
+      <label for="date">Tareekh</label>
+      <input id="date" type="date">
+      <label for="note">Note (optional)</label>
+      <input id="note" maxlength="80">
+      <button class="primary" type="submit">Kharch jodein</button>
+      <div id="msg" role="status" class="mut"></div>
+    </form>
+  </section>
+  <section><h2>Paisa kahan gaya</h2><div id="report" style="display:flex;flex-direction:column;gap:10px"></div></section>
+  <section><h2>Is mahine ki entry</h2><div id="list" style="display:flex;flex-direction:column;gap:10px"></div></section>
+  <div class="mut">Aapka hisab sirf isi phone ke browser mein save hota hai. Browser data delete karne par ye mit jayega.</div>
+</main>
+<script>
+const KEY='kharcha-diary-v1',$=id=>document.getElementById(id);
+let data={salary:{},items:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items))data={salary:s.salary||{},items:s.items}}catch(e){$('warn').hidden=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));$('warn').hidden=true}catch(e){$('warn').hidden=false}}
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('date').value=today;$('month').value=today.slice(0,7);
+const rs=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  const m=$('month').value,items=data.items.filter(i=>i.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const total=items.reduce((s,i)=>s+i.amt,0),sal=data.salary[m]||0;
+  $('left').textContent=rs(sal-total);$('left').classList.toggle('bad',sal-total<0);
+  $('inc').textContent='Salary '+rs(sal);$('spent').textContent='Gaya '+rs(total);
+  if(document.activeElement!==$('salary'))$('salary').value=sal||'';
+  const by={};items.forEach(i=>by[i.cat]=(by[i.cat]||0)+i.amt);
+  $('report').replaceChildren(...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{
+    const d=el('div'),r=el('div',null,'row'),bar=el('div',null,'bar'),f=el('i'),p=Math.round(v/total*100);
+    r.append(el('div',c),el('div',rs(v)+' · '+p+'%'));f.style.width=p+'%';bar.append(f);d.append(r,bar);return d}));
+  $('list').replaceChildren(...items.map(i=>{
+    const r=el('div',null,'row item'),left=el('div'),b=el('button','Hatayein');b.type='button';
+    left.append(el('div',rs(i.amt)+' · '+i.cat),el('div',i.date.split('-').reverse().join('/')+(i.note?' · '+i.note:''),'mut'));
+    b.onclick=()=>{if(b.dataset.sure){data.items=data.items.filter(x=>x.id!==i.id);save();render()}else{b.dataset.sure=1;b.textContent='Pakka?'}};
+    r.append(left,b);return r}));
+  if(!items.length){$('report').append(el('div','Kharch jodne par yahan report dikhegi.','mut'));$('list').append(el('div','Abhi koi entry nahi hai.','mut'))}
+}
+$('month').onchange=render;
+$('salary').oninput=()=>{const v=parseFloat($('salary').value);data.salary[$('month').value]=v>0?v:0;save();render()};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const amt=parseFloat($('amt').value),date=$('date').value;
+  if(!(amt>0)||!date){$('msg').textContent='Rakam aur tareekh sahi bharein.';return}
+  data.items.push({id:Date.now(),amt,cat:$('cat').value,date,note:$('note').value.trim()});
+  save();$('month').value=date.slice(0,7);$('amt').value='';$('note').value='';
+  $('msg').textContent=rs(amt)+' jud gaya.';render();
+};
+render();
+</script>
+</body>
+</html>
